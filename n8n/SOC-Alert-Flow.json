@@ -1,0 +1,11 @@
+{
+  "name": "SOC-Alert-Flow",
+  "nodes": [],
+  "connections": {},
+  "active": false,
+  "settings": {},
+  "meta": {
+    "note": "Placeholder only. The original n8n export and node names were not supplied."
+  },
+  "tags": []
+}

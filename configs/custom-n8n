@@ -1,0 +1,5 @@
+#!/bin/sh
+# Needs: reviewed n8n deployment settings and credentials in n8n's credential store.
+# Does: reports that the original custom integration script was not supplied; performs no network actions.
+set -eu
+printf '%s\n' "No custom-n8n source was supplied; no workflow action was run."

@@ -1,0 +1,23 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="mini-soc" name="Architecture">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="850" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="event" value="Lab event&#xa;(isolated environment)" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="40" y="160" width="150" height="70" as="geometry"/></mxCell>
+        <mxCell id="agent" value="Wazuh agent" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="240" y="160" width="150" height="70" as="geometry"/></mxCell>
+        <mxCell id="manager" value="Wazuh manager&#xa;and rules" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="450" y="160" width="170" height="70" as="geometry"/></mxCell>
+        <mxCell id="n8n" value="n8n workflow" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="680" y="160" width="150" height="70" as="geometry"/></mxCell>
+        <mxCell id="jira" value="Jira Cloud" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="900" y="90" width="140" height="60" as="geometry"/></mxCell>
+        <mxCell id="telegram" value="Telegram" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="900" y="230" width="140" height="60" as="geometry"/></mxCell>
+        <mxCell id="response" value="Active response&#xa;and verification" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="450" y="320" width="180" height="70" as="geometry"/></mxCell>
+        <mxCell id="e1" style="endArrow=block;html=1;" edge="1" parent="1" source="event" target="agent"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e2" style="endArrow=block;html=1;" edge="1" parent="1" source="agent" target="manager"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e3" value="alert" style="endArrow=block;html=1;" edge="1" parent="1" source="manager" target="n8n"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e4" style="endArrow=block;html=1;" edge="1" parent="1" source="n8n" target="jira"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e5" style="endArrow=block;html=1;" edge="1" parent="1" source="n8n" target="telegram"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e6" style="endArrow=block;html=1;" edge="1" parent="1" source="manager" target="response"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
