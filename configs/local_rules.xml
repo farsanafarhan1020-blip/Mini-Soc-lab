@@ -1,4 +1,4 @@
-<!-- # Scrubbed: no secrets. Last reviewed 2026-12-17 -->
+<!-- # Scrubbed: no secrets. Reviewed 2026-12-17 -->
 <!-- Original Wazuh local rules were not supplied; this is a placeholder, not a server copy. -->
 <group name="local,">
   <!-- Add reviewed rules from the authorized lab server before deployment. -->

@@ -20,13 +20,13 @@
 | Wazuh errors | `sudo grep -i "error" /var/ossec/logs/ossec.log \| tail -n 5` | Shows the latest matching log lines, if any. | Yes |
 | Wazuh rule test | `sudo /var/ossec/bin/wazuh-logtest` | Starts the interactive log test utility. | Yes |
 | Wazuh agents | `sudo /var/ossec/bin/agent_control -l` | Lists registered agents and status. | Yes |
-| Local rules | `sudo grep -n "id=\"100024\"\|id=\"100025\"" /var/ossec/etc/rules/local_rules.xml` | Prints matching rule lines, if present. | Yes |
+| Rule order check | `sudo grep -nE 'id="10001[0-9]"|id="10002[0-4]"' /var/ossec/etc/rules/local_rules.xml` | Lists the custom rule IDs and their file order, if present. | Yes |
 | Alert count | `sudo grep -c '"id":"100024"' /var/ossec/logs/alerts/alerts.json` | Prints the number of matching alerts. | Yes |
 | n8n containers | `docker ps` | Lists running containers. | Yes |
 | n8n logs | `docker logs n8n --tail 50` | Shows recent n8n container logs. | Yes |
 | n8n restart | `docker restart n8n` | Restarts the n8n container if it exists. | Yes |
 | Telegram webhook | `curl -s "https://api.telegram.org/botYOUR_TOKEN/getWebhookInfo"` | Returns webhook information when online and configured. | No |
-| Jira connectivity | `curl -s -u "YOUR_EMAIL:YOUR_TOKEN" "https://1020far1020.atlassian.net/rest/api/3/myself" \| head -c 200` | Returns a short account response when online and credentials are valid. | No |
+| Jira connectivity | `curl -sS -u "YOUR_EMAIL:YOUR_TOKEN" "https://YOUR_SITE.atlassian.net/rest/api/3/myself" \| head -c 200` | Returns a short account response when online and credentials are valid. | No |
 | Git state | `git status` | Shows working-tree state. | Yes |
 | Git remotes | `git remote -v` | Lists configured remotes. | Yes |
 | Git history | `git log --oneline -n 5` | Shows the five latest commits, if present. | Yes |

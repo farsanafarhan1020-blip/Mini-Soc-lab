@@ -1,11 +1,15 @@
-.env
+*.bak
+*.final
+*.log
+*.token
+*.env
 .env.*
+.DS_Store
 *.pem
 *.key
 *.p12
 *.pfx
 *.crt
-*.log
 cookies.txt
 secrets/
 credentials.json

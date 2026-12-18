@@ -1,47 +1,26 @@
 # Setup guide
 
-Use an isolated, authorized lab. The exact interface names, static addressing, rule contents, and integration settings were not supplied; replace the placeholders using the reviewed lab plan. Never commit credentials or session cookies.
+Use an isolated, authorized lab. Keep credentials and session cookies out of source control. The original Wazuh backups and n8n workflow export were not available, so the checked-in files in `configs/` and `n8n/` are placeholders rather than deployable server configuration.
 
 ## Build steps
 
-1. **Kali network setup:** create the lab connection with NetworkManager, for example `nmcli connection add type wifi ifname wlan0 con-name YOUR_WIFI ssid YOUR_WIFI`. Use `YOUR_WIFI` as the connection/SSID placeholder and enter credentials interactively; do not put a Wi-Fi password in a command or this repository.
-2. **Dell static IP and netplan:** configure the Dell's static address in its netplan YAML using the approved lab address, prefix, route, and DNS values. Those values were not provided. Validate with `sudo netplan generate` before applying.
-3. **Apache and DVWA:** install Apache and deploy DVWA on the intended Ubuntu Server target, following the upstream installation instructions. Keep it isolated from untrusted networks.
-4. **UFW rules:** apply only the reviewed lab policy. The required allowlist and port list were not provided; do not infer them from the verification addresses.
-5. **VirtualBox and Wazuh OVA:** install VirtualBox, import the Wazuh 4.14 OVA, and configure its lab network using the approved addressing plan.
-6. **Wazuh agent:** install the agent on the intended endpoint, set the manager address from the lab plan, and verify agent connectivity.
-7. **Custom rules:** merge reviewed local rules into the Wazuh server configuration. The files in `configs/` are placeholders, not copies of the live server configuration.
-8. **Integration and active response:** configure the intended alert integration and active-response action from the original lab values. Keep all tokens and credentials in the service's secret store, never in exported files.
-9. **n8n in Docker:** deploy n8n using the official Docker guidance. Secure its instance and credentials; the JSON in `n8n/` is an empty export placeholder.
-10. **Jira and Telegram:** configure Jira Cloud and the Telegram bot in n8n using `YOUR_EMAIL`, `YOUR_TOKEN`, and `YOUR_CHAT_ID` placeholders in documentation only. Store actual credentials in n8n's credential store. Jira and Telegram require internet access.
+1. **Kali network with `nmcli`:** configure the lab network interfaces for the analyst (`192.168.50.10`) and attacker (`192.168.50.40`) roles. Use `nmcli` to inspect and configure the intended connection; use `YOUR_WIFI` as a placeholder where a wireless SSID is required, and enter credentials interactively.
+2. **Dell netplan and static IP:** configure the Dell Ubuntu Server at `192.168.50.20` using its intended interface and a `/24` prefix. Validate the netplan configuration before applying it.
+3. **Apache and DVWA:** install Apache and deploy DVWA on the Dell host, keeping the vulnerable application reachable only on the isolated lab network.
+4. **UFW rules:** set the default incoming policy to deny and allow TCP 22 and 80 from `192.168.50.0/24`. Preserve the analyst allowlist entry for `192.168.50.10`.
+5. **VirtualBox and Wazuh OVA:** create the isolated VirtualBox lab network, import the Wazuh 4.14.11 OVA, and configure the Wazuh server at `192.168.50.30`.
+6. **Agent install:** install and register the Wazuh agent on the Dell host, then verify that the manager receives agent events.
+7. **Custom rules:** merge reviewed custom rules into the Wazuh configuration. Rule IDs reported for this project are listed in the [incident reports](incident-reports/); the checked-in XML files are placeholders, not original backups.
+8. **Integration and active response:** configure the reviewed alert integration and active response in Wazuh. The intended firewall response drops `192.168.50.40` for 300 seconds. Test only in the isolated lab.
+9. **n8n in Docker:** deploy n8n using Docker and expose the webhook service on port 5678 only as required by the lab. Store credentials in n8n's credential store; the checked-in workflow is a placeholder.
+10. **Jira and Telegram:** configure Jira Cloud and the Telegram bot in n8n. Use `YOUR_EMAIL`, `YOUR_TOKEN`, and `YOUR_CHAT_ID` as placeholders in documentation; never store real credentials in files.
 
 ## GitHub publish steps
 
-The repository already exists as a public repository. For a fresh, empty repository, the commands below show the requested publish sequence. Run from the project directory and replace `YOUR_ID+USERNAME` with the account's GitHub no-reply address.
+After confirming that the repository contains only reviewed, sanitized files:
 
-1. Create an empty repository on github.com named `mini-soc-lab`. Do not initialize a README or license.
-2. Configure git with the no-reply address:
-
-   ```sh
-   git config user.email "YOUR_ID+USERNAME@users.noreply.github.com"
-   ```
-
-3. Run the secret scan:
-
-   ```sh
-   grep -rnE 'AT''ATT|[0-9]{8,}:[A-Za-z0-9_-]{30,}|PHPSESSID=[a-f0-9]{16,}|[@]gmail[.]com' --exclude-dir=.git . || echo clean
-   ```
-
-4. Initialize, stage, review, commit, and push:
-
-   ```sh
-   git init
-   git add .
-   git status
-   git commit -m "Mini SOC lab: Wazuh detection, n8n SOAR, Jira and Telegram"
-   git branch -M main
-   git remote add origin https://github.com/farsanafarhan1020-blip/mini-soc-lab.git
-   git push -u origin main
-   ```
-
-5. Open the repository on GitHub and check that the README, Mermaid diagram, and PNG render.
+1. Run the documented secret scan from the repository root.
+2. Review `git status` and the staged diff before committing.
+3. Configure the commit author to the account's GitHub no-reply address.
+4. Commit the reviewed project files and push the intended branch to `origin`.
+5. On GitHub, verify that the README and architecture PNG render, the Mermaid diagram renders, all six incident reports appear, and no credentials, cookies, or personal email addresses are present.

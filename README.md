@@ -1,44 +1,43 @@
-# Mini SOC Lab
+# Mini SOC Lab: Attack Detection and Incident Response
 
-A finished-student-project repository for documenting a contained security operations lab using Kali, Ubuntu Server, Wazuh 4.14, n8n, Jira Cloud, and a Telegram bot. Original server configuration, exported workflow, measured timings, and presentation assets were not supplied, so those items are clearly marked as unavailable rather than reconstructed or presented as real evidence.
+This project documents a contained Security Operations Center lab in which Kali-generated events are collected by a Dell Ubuntu Server running Apache, DVWA, and a Wazuh agent; Wazuh evaluates them and sends alerts to n8n for Jira Cloud and Telegram notification, with an active-response firewall block for the designated attacker. Results below are reported project values; original logs and source configuration backups were not available for independent verification.
 
 ![Mini SOC lab architecture](docs/diagrams/architecture.png)
 
-Diagram key: 1 lab event, 2 Wazuh agent, 3 Wazuh manager/rules, 4 n8n, 5 Jira Cloud, 6 Telegram, 7 active response and verification.
-
 ## Results
 
-| Detection | Detection time |
-| --- | --- |
-| SSH brute force | Not provided |
-| SQL injection | Not provided |
-| Reflected XSS | Not provided |
-| Command injection | Not provided |
-| File inclusion | Not provided |
-| Web brute force | Not provided |
+| Attack | Rule | MITRE | Response | Detection time |
+|---|---|---|---|---|
+| SSH brute force | 100010 (SOC-A1) | T1110 | Ticket, Telegram, block | about 2.7 s |
+| SQL injection | 100020 (SOC-A2) | T1190 | Ticket, Telegram, block | about 1.8 s |
+| Reflected XSS | 100021 (SOC-W1) | T1059.007 | Ticket, Telegram | under 1 s |
+| Command injection | 100022 (SOC-W2) | T1190 | Ticket, Telegram | under 1 s |
+| File inclusion | 100023 (SOC-W3) | T1083 | Ticket, Telegram | not recorded |
+| Web brute force | 100024 (SOC-W4) | T1110 | Ticket, Telegram after 5 attempts | not recorded |
 
 ## How it works
 
-1. A lab event is generated in an isolated environment.
-2. The Wazuh agent forwards relevant events to the Wazuh manager.
-3. Wazuh rules evaluate the events and create alerts.
-4. The intended response path uses n8n to coordinate Jira Cloud and Telegram notifications.
-5. Active response and network blocking are verified in the lab. Exact rules and integration settings were not supplied.
+1. **Attack:** controlled events are generated from the Kali lab systems.
+2. **Dell logs:** Apache/DVWA and sshd activity is collected by the Wazuh agent.
+3. **Wazuh rule:** the manager matches events against the custom rules.
+4. **n8n webhook:** Wazuh sends matching alerts to the n8n workflow.
+5. **Jira and Telegram:** n8n creates a Jira ticket and sends a Telegram notification.
+6. **Firewall block:** the SSH brute-force response adds a temporary firewall block for the attacker.
 
 ## Repository map
 
 | Path | Contents |
-| --- | --- |
-| [docs/](docs/) | Architecture, diagrams, setup notes, presentation, incident reports |
-| [configs/](configs/) | Scrubbed configuration placeholders and network example |
-| [n8n/](n8n/) | Credential-free workflow export placeholder |
-| [scripts/](scripts/) | Safe test stubs and block/reachability checks |
-| [troubleshooting/](troubleshooting/) | Offline and online troubleshooting references |
+|---|---|
+| [docs/](docs/) | [Architecture](docs/architecture.md), [diagrams](docs/diagrams.md), [setup guide](docs/setup-guide.md), [presentation](docs/slides.md), and [incident reports](docs/incident-reports/) |
+| [configs/](configs/) | Scrubbed configuration examples and the network interface example |
+| [n8n/](n8n/) | Credential-free workflow placeholder |
+| [scripts/](scripts/) | Non-executing test placeholders and firewall verification |
+| [troubleshooting/](troubleshooting/) | [Offline and online troubleshooting references](troubleshooting/README.md) |
 
 ## Requirements
 
-VirtualBox, Kali, Ubuntu Server, Wazuh 4.14, n8n, Jira Cloud, and a Telegram bot.
+VirtualBox, Kali Linux, Ubuntu Server 26.04, Wazuh 4.14.11, n8n in Docker, Jira Cloud, and a Telegram bot.
 
 ## Limitations
 
-The provided project details do not include measured timings, actual rule or MITRE IDs, attacker/target addresses, original Wazuh files, the n8n export, the diagram source, or presentation content. These are marked `Not provided`. Test attack scripts are intentionally non-executing; use only the original, authorized lab procedures in an isolated environment. The sample address `192.168.50.30` is only the requested interface example, not a confirmed machine assignment. Jira and Telegram require internet access; the local monitoring and network checks can work offline.
+The reported results were supplied for this project but have not been independently checked against original event logs. The original Wazuh backups, n8n export, and presentation source for the requested 12-slide deck were not available; corresponding configuration and workflow files remain clearly marked placeholders. The test scripts intentionally do not generate attack traffic. Supply reviewed, authorized lab artifacts before deploying or relying on these examples. Jira Cloud and Telegram require internet access; local dashboard, agent, DVWA, firewall, and rule tests can run offline when the lab network is available.

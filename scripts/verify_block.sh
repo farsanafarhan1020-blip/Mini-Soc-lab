@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Needs: an authorized lab host with sudo, iptables, and ping available.
-# Does: checks for 192.168.50.40 in INPUT and tests reachability to 192.168.50.10.
+# Purpose: verify the attacker block entry and analyst reachability in the lab.
+# Requirements: authorized lab host with sudo, iptables, and ping available.
+# Run: bash scripts/verify_block.sh
 set -euo pipefail
 
 block_ok=0
