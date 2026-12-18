@@ -1,22 +1,186 @@
-<mxfile host="app.diagrams.net">
-  <diagram id="mini-soc" name="Architecture">
-    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="850" math="0" shadow="0">
+<mxfile host="app.diagrams.net" modified="2026-12-17T15:35:00.000Z" agent="Antigravity" version="24.7.17" type="device">
+  <diagram id="mini-soc-lab" name="Mini SOC Lab Architecture">
+    <mxGraphModel dx="1440" dy="880" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1440" pageHeight="880" math="0" shadow="1">
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
-        <mxCell id="event" value="Lab event&#xa;(isolated environment)" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="40" y="160" width="150" height="70" as="geometry"/></mxCell>
-        <mxCell id="agent" value="Wazuh agent" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="240" y="160" width="150" height="70" as="geometry"/></mxCell>
-        <mxCell id="manager" value="Wazuh manager&#xa;and rules" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="450" y="160" width="170" height="70" as="geometry"/></mxCell>
-        <mxCell id="n8n" value="n8n workflow" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="680" y="160" width="150" height="70" as="geometry"/></mxCell>
-        <mxCell id="jira" value="Jira Cloud" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="900" y="90" width="140" height="60" as="geometry"/></mxCell>
-        <mxCell id="telegram" value="Telegram" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="900" y="230" width="140" height="60" as="geometry"/></mxCell>
-        <mxCell id="response" value="Active response&#xa;and verification" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="450" y="320" width="180" height="70" as="geometry"/></mxCell>
-        <mxCell id="e1" style="endArrow=block;html=1;" edge="1" parent="1" source="event" target="agent"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e2" style="endArrow=block;html=1;" edge="1" parent="1" source="agent" target="manager"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e3" value="alert" style="endArrow=block;html=1;" edge="1" parent="1" source="manager" target="n8n"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e4" style="endArrow=block;html=1;" edge="1" parent="1" source="n8n" target="jira"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e5" style="endArrow=block;html=1;" edge="1" parent="1" source="n8n" target="telegram"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e6" style="endArrow=block;html=1;" edge="1" parent="1" source="manager" target="response"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- Title Banner -->
+        <mxCell id="title-banner" value="&lt;b&gt;&lt;font style=&quot;font-size: 20px;&quot;&gt;Mini SOC Lab: Attack Detection &amp;amp; Incident Response Architecture&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot; color=&quot;#cbd5e1&quot;&gt;Isolated Lab Network 192.168.50.0/24 over Direct Ethernet Cable (No Router, No Inbound Internet Exposure)&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0f172a;strokeColor=#334155;fontColor=#ffffff;align=left;spacingLeft=20;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="24" y="16" width="1392" height="68" as="geometry"/>
+        </mxCell>
+
+        <!-- ZONE 1: ASUS LAPTOP -->
+        <mxCell id="asus-zone" value="ASUS Laptop — Kali Linux (Bare Metal Host)" style="swimlane;startSize=38;rounded=1;arcSize=8;fillColor=#eff6ff;strokeColor=#2563eb;strokeWidth=2;fontStyle=1;fontSize=14;swimlaneFillColor=#eff6ff;fontColor=#ffffff;fillStyle=solid;" vertex="1" parent="1">
+          <mxGeometry x="24" y="104" width="640" height="636" as="geometry"/>
+        </mxCell>
+        <mxCell id="asus-hdr-bg" value="" style="shape=mxgraph.networks.laptop;html=1;fillColor=#ffffff;strokeColor=#93c5fd;aspect=fixed;" vertex="1" parent="asus-zone">
+          <mxGeometry x="14" y="6" width="32" height="24" as="geometry"/>
+        </mxCell>
+
+        <!-- n8n Docker Container -->
+        <mxCell id="n8n-card" value="&lt;b&gt;n8n Automation (Docker)&lt;/b&gt;&lt;br&gt;Webhook :5678 → Jira → Telegram&lt;br&gt;&lt;font color=&quot;#64748b&quot; style=&quot;font-size:11px&quot;&gt;Uses ASUS Wi-Fi for cloud egress&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#7c3aed;strokeWidth=2;align=left;spacingLeft=72;fontSize=12;" vertex="1" parent="asus-zone">
+          <mxGeometry x="306" y="66" width="314" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="n8n-ico" value="" style="shape=mxgraph.networks.virtual_pc;html=1;fillColor=#7c3aed;strokeColor=#4c1d95;aspect=fixed;" vertex="1" parent="asus-zone">
+          <mxGeometry x="320" y="92" width="44" height="44" as="geometry"/>
+        </mxCell>
+
+        <!-- Wazuh Server VM -->
+        <mxCell id="wazuh-card" value="&lt;b&gt;Wazuh Server (VirtualBox VM)&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#2563eb&quot;&gt;&lt;b&gt;192.168.50.30&lt;/b&gt;&lt;/font&gt;&lt;br&gt;• Manager: Rules 100010–100025 (Step 3 Alert)&lt;br&gt;• Indexer + Dashboard (HTTPS :443)&lt;br&gt;• Listener (TCP :1514)&lt;br&gt;• Active Response: firewall-drop&lt;br&gt;&lt;font color=&quot;#15803d&quot;&gt;&lt;b&gt;Allowlist: 192.168.50.10&lt;/b&gt;&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#2563eb;strokeWidth=2;align=left;spacingLeft=72;fontSize=12;" vertex="1" parent="asus-zone">
+          <mxGeometry x="306" y="226" width="314" height="214" as="geometry"/>
+        </mxCell>
+        <mxCell id="wazuh-ico" value="" style="shape=mxgraph.networks.server;html=1;fillColor=#1d4ed8;strokeColor=#1e3a8a;aspect=fixed;" vertex="1" parent="asus-zone">
+          <mxGeometry x="322" y="302" width="40" height="58" as="geometry"/>
+        </mxCell>
+
+        <!-- Kali Dual Role Box -->
+        <mxCell id="kali-box" value="Kali Linux (One Machine, Two Roles)" style="swimlane;startSize=32;rounded=1;fillColor=#f8fafc;strokeColor=#475569;strokeWidth=1.5;fontStyle=1;fontSize=12;" vertex="1" parent="asus-zone">
+          <mxGeometry x="20" y="290" width="260" height="328" as="geometry"/>
+        </mxCell>
+
+        <!-- Analyst Role -->
+        <mxCell id="analyst-card" value="&lt;b&gt;&lt;font color=&quot;#15803d&quot;&gt;Analyst Role — 192.168.50.10&lt;/font&gt;&lt;/b&gt;&lt;br&gt;Browser, SSH Admin, Dashboard&lt;br&gt;&lt;font color=&quot;#166534&quot; style=&quot;font-size:11px&quot;&gt;[Allowlisted — never blocked]&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f0fdf4;strokeColor=#16a34a;strokeWidth=2;align=left;spacingLeft=60;fontSize=11.5;" vertex="1" parent="kali-box">
+          <mxGeometry x="14" y="48" width="232" height="118" as="geometry"/>
+        </mxCell>
+        <mxCell id="analyst-ico" value="" style="shape=mxgraph.networks.monitor;html=1;fillColor=#16a34a;strokeColor=#14532d;aspect=fixed;" vertex="1" parent="kali-box">
+          <mxGeometry x="24" y="84" width="38" height="38" as="geometry"/>
+        </mxCell>
+
+        <!-- Attacker Role -->
+        <mxCell id="attacker-card" value="&lt;b&gt;&lt;font color=&quot;#b91c1c&quot;&gt;Attacker Role — 192.168.50.40&lt;/font&gt;&lt;/b&gt;&lt;br&gt;hydra-style SSH, curl, sqlmap-style&lt;br&gt;&lt;font color=&quot;#991b1b&quot; style=&quot;font-size:11px&quot;&gt;[Blocked for 300 s at Step 6]&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef2f2;strokeColor=#dc2626;strokeWidth=2;align=left;spacingLeft=60;fontSize=11.5;" vertex="1" parent="kali-box">
+          <mxGeometry x="14" y="186" width="232" height="124" as="geometry"/>
+        </mxCell>
+        <mxCell id="attacker-ico" value="" style="shape=mxgraph.networks.terminal;html=1;fillColor=#dc2626;strokeColor=#7f1d1d;aspect=fixed;" vertex="1" parent="kali-box">
+          <mxGeometry x="24" y="226" width="38" height="38" as="geometry"/>
+        </mxCell>
+
+        <!-- CENTER INTERCONNECTS -->
+        <mxCell id="wifi-gw" value="&lt;b&gt;ASUS Wi-Fi&lt;/b&gt;&lt;br&gt;Internet Egress&lt;br&gt;(n8n only)" style="shape=mxgraph.networks.wireless_hub;html=1;verticalLabelPosition=bottom;verticalAlign=top;fillColor=#0284c7;strokeColor=#0369a1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="722" y="140" width="60" height="50" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="eth-cable" value="&lt;b&gt;Direct Ethernet Cable&lt;/b&gt;&lt;br&gt;192.168.50.0/24" style="shape=mxgraph.networks.comm_link;html=1;verticalLabelPosition=bottom;verticalAlign=top;fillColor=#0f172a;strokeColor=#38bdf8;fontSize=11;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="717" y="514" width="70" height="36" as="geometry"/>
+        </mxCell>
+
+        <!-- ZONE 2: CLOUD SERVICES -->
+        <mxCell id="cloud-zone" value="External Cloud Alerting (Internet via ASUS Wi-Fi)" style="swimlane;startSize=32;rounded=1;dashed=1;fillColor=#f8fafc;strokeColor=#0284c7;strokeWidth=2;fontStyle=1;fontSize=13;fontColor=#0369a1;" vertex="1" parent="1">
+          <mxGeometry x="840" y="104" width="576" height="162" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="jira-card" value="&lt;b&gt;&lt;font color=&quot;#0052cc&quot;&gt;Jira Cloud&lt;/font&gt;&lt;/b&gt;&lt;br&gt;SOC Alert Manager" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#0052cc;strokeWidth=2;align=left;spacingLeft=64;fontSize=12;" vertex="1" parent="cloud-zone">
+          <mxGeometry x="22" y="46" width="254" height="94" as="geometry"/>
+        </mxCell>
+        <mxCell id="jira-ico" value="" style="shape=mxgraph.networks.cloud;html=1;fillColor=#0052cc;strokeColor=#003d99;aspect=fixed;" vertex="1" parent="cloud-zone">
+          <mxGeometry x="32" y="75" width="44" height="30" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="tg-card" value="&lt;b&gt;&lt;font color=&quot;#0284c7&quot;&gt;Telegram Bot&lt;/font&gt;&lt;/b&gt;&lt;br&gt;Alert on Phone" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#0284c7;strokeWidth=2;align=left;spacingLeft=56;fontSize=12;" vertex="1" parent="cloud-zone">
+          <mxGeometry x="298" y="46" width="256" height="94" as="geometry"/>
+        </mxCell>
+        <mxCell id="tg-ico" value="" style="shape=mxgraph.networks.mobile;html=1;fillColor=#0284c7;strokeColor=#0369a1;aspect=fixed;" vertex="1" parent="cloud-zone">
+          <mxGeometry x="314" y="68" width="24" height="44" as="geometry"/>
+        </mxCell>
+
+        <!-- ZONE 3: DELL LAPTOP -->
+        <mxCell id="dell-zone" value="Dell Laptop — Ubuntu Server (192.168.50.20)" style="swimlane;startSize=38;rounded=1;arcSize=8;fillColor=#fffbeb;strokeColor=#d97706;strokeWidth=2;fontStyle=1;fontSize=14;swimlaneFillColor=#fffbeb;fontColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="840" y="286" width="576" height="454" as="geometry"/>
+        </mxCell>
+        <mxCell id="dell-hdr-ico" value="" style="shape=mxgraph.networks.laptop;html=1;fillColor=#ffffff;strokeColor=#fbbf24;aspect=fixed;" vertex="1" parent="dell-zone">
+          <mxGeometry x="14" y="6" width="32" height="24" as="geometry"/>
+        </mxCell>
+
+        <!-- Wazuh Agent -->
+        <mxCell id="agent-card" value="&lt;b&gt;&lt;font color=&quot;#1e40af&quot;&gt;Wazuh Agent&lt;/font&gt;&lt;/b&gt;&lt;br&gt;Reads auth log (journald) + Apache access.log" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#2563eb;strokeWidth=2;align=left;spacingLeft=68;fontSize=12;" vertex="1" parent="dell-zone">
+          <mxGeometry x="28" y="64" width="520" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="agent-ico" value="" style="shape=mxgraph.networks.server;html=1;fillColor=#2563eb;strokeColor=#1e3a8a;aspect=fixed;" vertex="1" parent="dell-zone">
+          <mxGeometry x="44" y="80" width="32" height="46" as="geometry"/>
+        </mxCell>
+
+        <!-- UFW Firewall -->
+        <mxCell id="ufw-card" value="&lt;b&gt;&lt;font color=&quot;#c2410c&quot;&gt;UFW Firewall + iptables&lt;/font&gt;&lt;/b&gt;&lt;br&gt;Default deny; allow TCP 22, 80 from 192.168.50.0/24 (blocks .40 for 300 s)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#ea580c;strokeWidth=2;align=left;spacingLeft=68;fontSize=12;" vertex="1" parent="dell-zone">
+          <mxGeometry x="28" y="164" width="520" height="88" as="geometry"/>
+        </mxCell>
+        <mxCell id="ufw-ico" value="" style="shape=mxgraph.networks.firewall;html=1;fillColor=#ea580c;strokeColor=#9a3412;aspect=fixed;" vertex="1" parent="dell-zone">
+          <mxGeometry x="42" y="188" width="38" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- Targets -->
+        <mxCell id="targets-card" value="&lt;b&gt;&lt;font color=&quot;#b91c1c&quot;&gt;Targets (Exposed Services)&lt;/font&gt;&lt;/b&gt;&lt;br&gt;• Apache + PHP + MariaDB + DVWA (Low) — TCP Port 80&lt;br&gt;• OpenSSH Server — TCP Port 22" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#dc2626;strokeWidth=2;align=left;spacingLeft=72;fontSize=12;" vertex="1" parent="dell-zone">
+          <mxGeometry x="28" y="276" width="520" height="154" as="geometry"/>
+        </mxCell>
+        <mxCell id="targets-ico" value="" style="shape=mxgraph.networks.web_hosting;html=1;fillColor=#dc2626;strokeColor=#7f1d1d;aspect=fixed;" vertex="1" parent="dell-zone">
+          <mxGeometry x="42" y="324" width="44" height="54" as="geometry"/>
+        </mxCell>
+
+        <!-- CONNECTIONS -->
+        <!-- Dashboard HTTPS -->
+        <mxCell id="edge-dash" value="Dashboard HTTPS :443" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#16a34a;strokeWidth=2.5;dashed=1;fontColor=#15803d;fontStyle=1;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="analyst-card" target="wazuh-card">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="174" y="362"/>
+              <mxPoint x="330" y="362"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 1 Attack -->
+        <mxCell id="edge-1" value="1. Attack from .40 (SSH :22, Web :80)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#dc2626;strokeWidth=3;fontColor=#991b1b;fontStyle=1;fontSize=11.5;labelBackgroundColor=#fef2f2;" edge="1" parent="1" source="attacker-card" target="targets-card">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- 2 Logs -->
+        <mxCell id="edge-2" value="2. Logs TCP :1514" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#2563eb;strokeWidth=3;fontColor=#1e40af;fontStyle=1;fontSize=11.5;labelBackgroundColor=#eff6ff;" edge="1" parent="1" source="agent-card" target="wazuh-card">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="752" y="390"/>
+              <mxPoint x="752" y="390"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 4 Webhook -->
+        <mxCell id="edge-4" value="4. Webhook :5678" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#7c3aed;strokeWidth=3;fontColor=#5b21b6;fontStyle=1;fontSize=11.5;labelBackgroundColor=#f5f3ff;" edge="1" parent="1" source="wazuh-card" target="n8n-card">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- 5a n8n -> Wi-Fi -->
+        <mxCell id="edge-5-wifi" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#0284c7;strokeWidth=3;" edge="1" parent="1" source="n8n-card" target="wifi-gw">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- 5b Wi-Fi -> Jira -->
+        <mxCell id="edge-5-jira" value="5. Ticket" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#0052cc;strokeWidth=3;fontColor=#0052cc;fontStyle=1;fontSize=11.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="wifi-gw" target="jira-card">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- 5c Wi-Fi -> Telegram -->
+        <mxCell id="edge-5-tg" value="5. Telegram Alert" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#0284c7;strokeWidth=3;fontColor=#0369a1;fontStyle=1;fontSize=11.5;labelBackgroundColor=#e0f2fe;" edge="1" parent="1" source="wifi-gw" target="tg-card">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="820" y="165"/>
+              <mxPoint x="820" y="256"/>
+              <mxPoint x="1266" y="256"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 6 Firewall Drop -->
+        <mxCell id="edge-6" value="6. Block .40 for 300 s (firewall-drop)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#ea580c;strokeWidth=3;fontColor=#c2410c;fontStyle=1;fontSize=11.5;labelBackgroundColor=#fff7ed;" edge="1" parent="1" source="wazuh-card" target="ufw-card">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="752" y="494"/>
+              <mxPoint x="752" y="494"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Footer Legend -->
+        <mxCell id="footer-legend" value="&lt;b&gt;Flow:&lt;/b&gt; 1. Attack (.40) → 2. Agent Logs (:1514) → 3. Wazuh Rule Fires (100010–100025) → 4. n8n Webhook (:5678) → 5. Jira Ticket + Telegram Alert → 6. firewall-drop on Dell UFW (300 s)&lt;br&gt;&lt;b&gt;Note:&lt;/b&gt; Attacker (.40) and Analyst (.10) share the ASUS bare-metal Kali machine as a lab shortcut. 192.168.50.10 is allowlisted in Wazuh so it can never be blocked." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#cbd5e1;strokeWidth=1.5;align=left;spacingLeft=18;fontSize=12;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="24" y="762" width="1392" height="84" as="geometry"/>
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
