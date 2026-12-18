@@ -1,40 +1,37 @@
 # Diagrams
 
-![Mini SOC lab architecture](diagrams/architecture.png)
+## Architecture (vector)
 
-[Editable Draw.io source](diagrams/architecture.drawio)
+The full architecture diagram is stored as an SVG, which stays sharp at any size.
 
-## Mermaid version
+![Mini SOC lab architecture](diagrams/mini-soc-lab-architecture.svg)
+
+Source file: [`diagrams/mini-soc-lab-architecture.svg`](diagrams/mini-soc-lab-architecture.svg)
+
+## Draw.io source
+
+Editable version: [`diagrams/architecture.drawio`](diagrams/architecture.drawio). Open it at app.diagrams.net.
+
+## Flow (Mermaid, renders on GitHub)
 
 ```mermaid
 flowchart LR
-    subgraph Kali
-        K40["Attacker .40"]
-        K10["Analyst .10"]
-        N["n8n :5678"]
-    end
-    subgraph Dell["Dell .20"]
-        D["DVWA and Apache :80"]
-        S["sshd :22"]
-        A["Wazuh agent"]
-        U["UFW"]
-    end
-    subgraph Wazuh["Wazuh server .30"]
-        M["Manager"]
-        H["Dashboard :443"]
-    end
-    subgraph External
-        J["Jira Cloud"]
-        T["Telegram"]
-    end
-    K40 --> S
-    K40 --> D
-    K10 --> D
-    D --> A
-    S --> A
-    A --> M
-    M --> N
-    N --> J
-    N --> T
-    M -. "DROP .40 for 300 s" .-> U
+    Attack["Attack from .40 or .10"] --> Logs["Dell logs: journald and Apache"]
+    Logs --> Agent["Wazuh agent"]
+    Agent --> Rule["Wazuh custom rule"]
+    Rule --> Hook["Webhook to n8n :5678"]
+    Hook --> Jira["Jira ticket"]
+    Hook --> Telegram["Telegram message"]
+    Rule -->|"rules 100010, 100020"| Block["firewall-drop on Dell, 300 s"]
 ```
+
+## Legend
+
+| Colour in the SVG | Meaning |
+|---|---|
+| Red arrows | Attack traffic |
+| Blue arrows | Log forwarding to the manager (TCP 1514) |
+| Purple arrow | Webhook to n8n (TCP 5678) |
+| Cyan arrows | Jira and Telegram notifications |
+| Orange arrow | Automatic block (firewall-drop) |
+| Green dashed arrow | Analyst dashboard access (HTTPS 443) |
