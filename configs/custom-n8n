@@ -1,5 +1,8 @@
-#!/bin/sh
-# Needs: reviewed n8n deployment settings and credentials in n8n's credential store.
-# Does: reports that the original custom integration script was not supplied; performs no network actions.
-set -eu
-printf '%s\n' "No custom-n8n source was supplied; no workflow action was run."
+#!/bin/bash
+# custom-n8n
+# Wazuh integration: posts an alert (JSON file) to the n8n webhook.
+# $1 = alert file, $3 = hook URL (set in ossec.conf).
+ALERT_FILE=$1
+HOOK_URL=$3
+curl -s -X POST "$HOOK_URL" -H "Content-Type: application/json" -d @"$ALERT_FILE" > /dev/null
+exit 0
