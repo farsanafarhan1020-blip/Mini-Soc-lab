@@ -1,68 +1,80 @@
-# Mini SOC Lab: Architecture
+# Architecture
 
-## Machines and IP plan
+## Machines and addresses
 
-| Device | Role | Address | Interface |
+| Device | Role | Address | Interface | Notes |
+|---|---|---|---|---|
+| Kali laptop (ASUS, bare metal) | Analyst and attacker | 192.168.50.10 (analyst), 192.168.50.40 (attacker) | eth0, cable | Both addresses on one interface. Lab shortcut |
+| Kali laptop | n8n workflow engine | 192.168.50.10:5678 | eth0 | Docker container |
+| Dell laptop (Ubuntu Server 26.04.1) | Target: DVWA, Apache, SSH, Wazuh agent | 192.168.50.20 | enp1s0, cable | Static address via netplan |
+| Wazuh server (VirtualBox VM on Kali) | SIEM and dashboard | 192.168.50.30 | eth0, bridged | Wazuh 4.14.11 |
+| Jira Cloud | Ticket record | 1020far1020.atlassian.net | Internet | Project: SOC Alert Manager |
+| Telegram | Notifications | api.telegram.org | Internet | Bot API |
+
+## Ports
+
+| Port | Protocol | Where | Purpose |
 |---|---|---|---|
-| ASUS, Kali (bare metal) | Analyst (`.10`) and attacker (`.40`) | 192.168.50.10, 192.168.50.40 | eth0 (cable) |
-| ASUS, Kali (bare metal) | n8n in Docker | 192.168.50.10:5678 | eth0 |
-| Dell, Ubuntu Server | Target: DVWA, Apache, Wazuh agent | 192.168.50.20 | enp1s0 |
-| Wazuh server (VM on Kali) | SIEM and dashboard | 192.168.50.30 | eth0 |
-| Jira Cloud | Ticket record (SOC Alert Manager) | 1020far1020.atlassian.net | internet |
-| Telegram | Notification | api.telegram.org | internet |
+| 22 | TCP | Dell | SSH (target) |
+| 80 | TCP | Dell | DVWA via Apache (target) |
+| 1514 | TCP | Wazuh server | Agent events |
+| 1515 | TCP | Wazuh server | Agent enrollment |
+| 443 | TCP | Wazuh server | Dashboard |
+| 5678 | TCP | Kali | n8n webhook |
 
-The lab runs on a direct Ethernet cable (192.168.50.0/24). The Dell and the Wazuh server have no route to the internet. Kali keeps its Wi-Fi for Jira and Telegram.
+## Firewall and access rules
 
-## Architecture
+| Location | Rule | Purpose |
+|---|---|---|
+| Dell, UFW | Default deny incoming, allow outgoing | Baseline |
+| Dell, UFW | Allow 22 and 80 from 192.168.50.0/24 | Lab subnet only |
+| Dell, iptables | DROP all from 192.168.50.40, 300 s | Added automatically by firewall-drop |
+| Wazuh, ossec.conf | white_list 192.168.50.10 | Analyst can never be blocked |
+| Kali, lab connection | Manual addresses, no gateway | Lab link has no internet route |
+
+## Detection and response flow
 
 ```mermaid
 flowchart LR
-    subgraph Attacker_Analyst["Kali (ASUS)"]
+    subgraph Kali["Kali (ASUS)"]
         A40["Attacker 192.168.50.40"]
         A10["Analyst 192.168.50.10"]
         N8N["n8n (Docker :5678)"]
     end
-    subgraph Target["Dell (Ubuntu Server)"]
+    subgraph Dell["Dell (Ubuntu Server)"]
         DVWA["DVWA + Apache :80"]
         SSH["sshd :22"]
         AGENT["Wazuh agent"]
         UFW["UFW firewall"]
     end
-    subgraph SIEM["Wazuh server (VM)"]
-        MGR["Wazuh manager and rules"]
+    subgraph Wazuh["Wazuh server (VM)"]
+        MGR["Manager and rules"]
         DASH["Dashboard :443"]
     end
-    subgraph Notify["External"]
+    subgraph Ext["External"]
         JIRA["Jira Cloud"]
         TG["Telegram"]
     end
 
-    A40 -- "SSH brute force, SQLi" --> SSH
-    A40 -- "web attacks" --> DVWA
+    A40 -- "SSH brute force" --> SSH
+    A40 -- "SQLi, XSS, cmd, LFI, brute" --> DVWA
     A10 -- "browser or curl tests" --> DVWA
     DVWA -- "access.log" --> AGENT
-    SSH -- "auth log" --> AGENT
+    SSH -- "journald" --> AGENT
     AGENT -- "events :1514" --> MGR
-    MGR -- "alert webhook" --> N8N
+    MGR -- "webhook :5678" --> N8N
     N8N --> JIRA
     N8N --> TG
-    MGR -- "active response" --> UFW
+    MGR -- "firewall-drop" --> UFW
     UFW -. "DROP 192.168.50.40 (300 s)" .-> A40
 ```
 
-## Detection and response flow
+## Response sequence
 
-1. Attack reaches the Dell (SSH or Apache).
-2. The Wazuh agent forwards the log line to the manager.
-3. A rule matches (100010, 100020 to 100024).
-4. The manager sends the alert to the n8n webhook.
+1. An attack reaches the Dell over SSH (22) or HTTP (80).
+2. The Wazuh agent forwards the log line to the manager on 1514.
+3. A custom rule matches and raises an alert.
+4. The manager posts the alert to the n8n webhook.
 5. n8n creates the Jira ticket and sends the Telegram message.
-6. For 100010 and 100020, the manager runs `firewall-drop` on the Dell, blocking `.40` for 300 seconds.
-7. The analyst address `.10` stays on the allowlist and remains reachable.
-
-## Zones and firewall rules
-
-- **Dell (UFW):** default deny incoming. Allow 22 and 80 from 192.168.50.0/24 only. Cockpit disabled.
-- **Wazuh agent:** outbound to 192.168.50.30 on ports 1514 and 1515.
-- **Allowlist:** 192.168.50.10 in `ossec.conf` (`<white_list>`), so the analyst cannot be blocked.
-- **Active response:** `firewall-drop`, location `local`, rules 100010 and 100020, timeout 300 s.
+6. For rules 100010 and 100020, the manager runs firewall-drop on the Dell.
+7. The analyst address stays reachable through the allowlist.
