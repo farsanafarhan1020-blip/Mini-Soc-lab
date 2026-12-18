@@ -1,0 +1,5 @@
+cd ~/mini-soc-lab/scripts
+chmod +x *.sh
+export DVWA_SESSION='PASTE_YOUR_SESSION_HERE'   # set in your terminal only, never saved to a file
+./combined_test.sh
+./verify_block.sh
