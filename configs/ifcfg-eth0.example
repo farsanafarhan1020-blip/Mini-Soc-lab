@@ -1,5 +1,10 @@
+# Example: Wazuh server network config (classic network-scripts).
+# Copy to /etc/sysconfig/network-scripts/ifcfg-eth0 on the Wazuh VM.
 DEVICE=eth0
+NAME=eth0
+TYPE=Ethernet
+ONBOOT=yes
 BOOTPROTO=none
 IPADDR=192.168.50.30
 NETMASK=255.255.255.0
-ONBOOT=yes
+# No GATEWAY: the lab link has no internet route.
