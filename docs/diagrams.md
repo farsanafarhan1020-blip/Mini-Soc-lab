@@ -4,9 +4,9 @@
 
 The full architecture diagram is stored as an SVG, which stays sharp at any size.
 
-![Mini SOC lab architecture](diagrams/mini-soc-lab-architecture.svg)
+![Mini SOC lab architecture](diagrams/architecture.svg)
 
-Source file: [`diagrams/mini-soc-lab-architecture.svg`](diagrams/mini-soc-lab-architecture.svg)
+Source file: [`diagrams/architecture.svg`](diagrams/architecture.svg)
 
 ## Draw.io source
 
