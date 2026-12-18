@@ -1,11 +1,107 @@
 {
-  "name": "SOC-Alert-Flow",
-  "nodes": [],
-  "connections": {},
-  "active": false,
-  "settings": {},
-  "meta": {
-    "note": "Placeholder only. The original n8n export and node names were not supplied."
+  "name": "Soc Alert  Flow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "wazuh-alert",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "24e45df1-d3f5-4c17-b0f2-1dd40b1ae10a",
+      "name": "Webhook",
+      "webhookId": "f2f75dd0-ec81-4694-9f73-d72e646c875c"
+    },
+    {
+      "parameters": {
+        "project": {
+          "__rl": true,
+          "value": "10002",
+          "mode": "list",
+          "cachedResultName": "Soc Ticket Manager"
+        },
+        "issueType": {
+          "__rl": true,
+          "value": "10014",
+          "mode": "list",
+          "cachedResultName": "Task"
+        },
+        "summary": "=[Level {{ $('Webhook').item.json.body.rule.level }}] {{ $('Webhook').item.json.body.rule.description }} from {{ $('Webhook').item.json.body.data.srcip }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.jira",
+      "typeVersion": 1,
+      "position": [
+        208,
+        48
+      ],
+      "id": "eccf89a7-c08e-4301-85c3-b4a84899e5ce",
+      "name": "Create an issue",
+      "credentials": {
+        "jiraSoftwareCloudApi": {
+          "id": "MxYjNE6RNXIIlOPN",
+          "name": "Jira SW Cloud account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "1806943385",
+        "text": "=🚨 Level {{ $('Webhook').item.json.body.rule.level }} alert: {{ $('Webhook').item.json.body.rule.description }}\nAttacker: {{ $('Webhook').item.json.body.data.srcip }}\nTarget: {{ $('Webhook').item.json.body.agent.name }}\nTicket: {{ $json.key }} - https://1020far1020.atlassian.net/browse/{{ $json.key }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        208,
+        224
+      ],
+      "id": "a39e233b-d3c5-434c-a300-e0f739b9ef21",
+      "name": "Send a text message",
+      "webhookId": "33c5ad34-d7a4-4e20-badb-69e96d801d03",
+      "credentials": {
+        "telegramApi": {
+          "id": "Kk3PSRcHi6nsIJoP",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Create an issue",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
   },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "780d4bf9-c2b8-4f3d-b7c3-034b54e29b54",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2cc9322e24d0443926a01d81a500cd6cc4b9a9a2cfc192d87659cd4f9b0941a2"
+  },
+  "nodeGroups": [],
+  "id": "PyQerEG5tDrB4b8I",
   "tags": []
 }
