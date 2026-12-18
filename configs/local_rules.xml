@@ -1,5 +1,3 @@
-<!-- # Scrubbed: no secrets. Reviewed 2026-12-17 -->
-<!-- Original Wazuh local rules were not supplied; this is a placeholder, not a server copy. -->
-<group name="local,">
-  <!-- Add reviewed rules from the authorized lab server before deployment. -->
-</group>
+sudo cp /var/ossec/etc/ossec.conf /tmp/ossec.conf.export
+sudo cp /var/ossec/etc/rules/local_rules.xml /tmp/local_rules.xml.export
+sudo chmod 644 /tmp/ossec.conf.export /tmp/local_rules.xml.export
